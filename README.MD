@@ -1,10 +1,29 @@
-# Datacrazy – Filtro de Logs do Bloco
+# extensão-publica-para-cliente-crm-datacrazy
 
-Extensão para Google Chrome que adiciona uma barra de filtro na aba **Logs** do bloco do CRM Datacrazy (`https://crm.datacrazy.io`). Com ela você filtra os logs por nome, telefone, status e período, encontra contatos repetidos e baixa o resultado em planilha (CSV).
+(antes "Datacrazy – Filtro de Logs do Bloco")
 
-Versão atual: **1.12.2**
+Extensão para Google Chrome para o CRM Datacrazy (`https://crm.datacrazy.io`). Na aba **Logs** do bloco você filtra os logs por nome, telefone, status e período, encontra contatos repetidos, baixa o resultado em planilha (CSV), inspeciona a sessão, reprocessa e cancela sessões. Também traz ações em massa no chat, avisos de conexão e atalhos nas telas de conexões. Os textos seguem o idioma do CRM (português, inglês ou espanhol).
+
+Versão atual: **1.13.0**
 
 Desenvolvido por **Adalberto Ribeiro** – Time Tigers Datacrazy.
+
+
+## Novidades da 1.13.0
+
+- **Idioma do CRM:** todos os textos da extensão em português, inglês ou espanhol, conforme o idioma escolhido no CRM.
+- **Aba Parados** volta ao lado de Erros: quem entrou no bloco e ainda não saiu.
+- **Inspeção da sessão** (ícone de banco de dados, ou clique no erro vermelho): num log com erro abre direto no **cartão do erro**, com a opção **Visão tradicional**. Chave **Simplificado** (ligada por padrão, a escolha fica salva): **Parâmetros** mostra os campos adicionais como formulário (nome, valor e tipo, com o bloco que gravou ou esvaziou cada campo) e **Sessão/metadados** também vira formulário, com o horário local nas datas. Botão ⧉ para copiar cada valor.
+- **Cancelar a sessão** do lead (✕ vermelho no card, enquanto a sessão não terminou) e **Cancelar selecionados**.
+- **📌 Fixar uma execução** para o seletor de variáveis do editor (só na tela, nada é gravado no CRM).
+- **Chat:** com a seleção ligada (··· > Habilitar seleção), o item **Marcar como lida** nas Ações em massa marca as conversas selecionadas como lidas.
+- **Conexões:** telefone da conexão nos cards; botão com a marca da Datacrazy no **Gerenciar** mostra os dados da conexão (com as ações do Crazy ZapLite); **D-API** com ícone, nome e documentação próprios.
+- **Menu do ícone da extensão:** **Verificar instâncias duplicadas**, com as duplicadas no topo da lista.
+- **Atalho** para Conexões no menu lateral e botão **Suporte** escondido nos flows.
+- **Avisos** de login expirado e de limite de requisições (429).
+- **Aviso de conexões** só na tela **Conexões**, com as **duplicadas** junto (mesma consulta); ao entrar em Conexões, duplicadas e desconectadas sobem para o topo, e o atalho de Conexões fica vermelho em qualquer tela.
+- **Sessão encerrada:** o ✕ de cancelar continua no card, apagado (vermelho esbranquiçado, cortado por um X) e sem ação; no hover, o motivo. Reprocessar sessão cancelada mostra a mensagem do CRM em vez de "HTTP 4xx".
+- **Logs:** a lista não para mais na primeira página quando o servidor entrega menos logs por página do que o pedido; o pré-carregamento nunca guarda resultado vazio.
 
 ---
 
@@ -32,10 +51,13 @@ Ou abra a [última versão](https://github.com/Beto1821/extensao_Datacrazy/relea
    - pasta **`extensao-datacrazy`**: a extensão.
 5. Dentro da pasta `extensao-datacrazy` devem estar estes itens:
    - `manifest.json`
+   - `i18n.js`
    - `lib.js`
    - `content.js`
    - `hook.js`
    - `styles.css`
+   - `background.js`
+   - `popup.html`, `popup.css` e `popup.js` (menu do ícone)
    - pasta `icons` (logo da extensão)
    - `LEIA-ME.txt` (cópia das instruções)
 
@@ -67,7 +89,7 @@ No canto **superior direito** da página, ligue a chave **Modo do desenvolvedor*
 
 ### Passo 7 – Confira se instalou
 
-A extensão **"Datacrazy – Filtro de Logs do Bloco"** aparece na lista, com a chave **ligada** (azul). Se aparecer um botão vermelho **Erros**, veja a seção [Problemas comuns](#problemas-comuns).
+A extensão **"extensão-publica-para-cliente-crm-datacrazy"** aparece na lista, com a chave **ligada** (azul). Se aparecer um botão vermelho **Erros**, veja a seção [Problemas comuns](#problemas-comuns).
 
 Opcional: clique no ícone de quebra-cabeça 🧩 ao lado da barra de endereço e fixe a extensão.
 
@@ -110,7 +132,7 @@ Outros detalhes:
 - **Mensagem de erro traduzida**: na aba Erros, cada log mostra a mesma frase do modo Clássico (por exemplo, "O número de telefone do destinatário não é um número de WhatsApp válido..."), abaixo da etiqueta **✕ Erro**. O código original (`chat.errors.invalid-whatsapp-number`) aparece ao parar o mouse sobre a etiqueta. A busca acha pela frase ou pelo código, e o CSV leva a frase na coluna `status`.
 - **Reprocessar (▶)**: cada log com sessão tem um botão ▶, em todas as abas (Entraram, Sucessos, Alertas, Erros). Ele reprocessa a sessão daquele lead a partir do bloco aberto, igual ao ▶ do modo Clássico, um lead por vez. Antes de enviar, aparece uma confirmação com o nome do lead e do bloco. **Atenção:** o reprocesso é de verdade: mensagens desse bloco em diante são enviadas de novo. Depois do envio, o card ganha a tag verde **reprocessado** ou a vermelha **falhou: ...** (com o motivo; o ▶ volta a funcionar para tentar de novo). A tag **reprocessado** fica salva no navegador (localStorage) por 7 dias: continua no card depois de recarregar a lista ou a página (F5), junto com as outras tags. Parando o mouse sobre ela aparece a data e hora do reprocesso. Ela só marca o que foi reprocessado por esta extensão, neste navegador.
 - **Reprocessar vários de uma vez**: cada log tem uma caixinha. **Selecionar todos** marca os logs que passam no filtro. **Reprocessar selecionados (N)** pede confirmação e reprocessa um lead por vez a partir do bloco aberto; o botão mostra o progresso e um segundo clique cancela. No fim, o contador mostra quantos foram reprocessados e quantos falharam. Os que falharam continuam marcados para tentar de novo. A mesma sessão repetida no bloco é reprocessada uma vez só. Vale em todas as abas.
-- **Aviso de conexão desconectada**: em qualquer tela do CRM, se alguma conexão ligada (WhatsApp, Uazapi…) não estiver **Conectado**, aparece um aviso pequeno, com ícone vermelho, no canto de cima, abaixo do ícone da extensão (por exemplo, "1 conexão desconectada"). Clique nele para ver quais são, abrir a tela **Conexões** ou marcar **Ciente**. **Ciente** fecha o aviso até você abrir o CRM de novo (nova aba ou F5) ou até outra conexão cair. Conexão com a chave desligada não gera aviso. A extensão confere as conexões a cada 2 minutos (só com a aba visível) e na hora em que a tela Conexões é aberta.
+- **Aviso de conexão desconectada**: só na tela **Conexões**, se alguma conexão ligada (WhatsApp, Uazapi…) não estiver **Conectado**, aparece um aviso pequeno, com ícone vermelho, no canto de cima, abaixo do ícone da extensão (por exemplo, "1 conexão desconectada"). Clique nele para ver quais são, abrir a tela **Conexões** ou marcar **Ciente**. **Ciente** fecha o aviso até você abrir o CRM de novo (nova aba ou F5) ou até outra conexão cair. Conexão com a chave desligada não gera aviso. A extensão confere as conexões a cada 2 minutos (só com a aba visível) e na hora em que a tela Conexões é aberta. Com a mesma lista, conta também as **duplicadas** (mesmas regras da verificação do menu), com o botão **Ver duplicadas**; com conexão desconectada ou duplicada, o atalho de Conexões do menu lateral pisca em vermelho, em qualquer tela. Ao entrar em Conexões, as duplicadas e as desconectadas sobem para o topo da lista.
 - **Ícone de banco de dados** no log: abre a inspeção da sessão, com os metadados, os parâmetros, os datasources e o histórico de blocos (nome, horário e tempo em cada bloco). Mostra em árvore ou JSON puro (**Raw**), e o botão **Copiar JSON** copia a seção aberta.
 
 ### Sobre o arquivo CSV
@@ -180,6 +202,9 @@ Abra `chrome://extensions` e clique em **Remover** no card da extensão. Depois,
 | Arquivo | Conteúdo |
 | ------- | -------- |
 | `manifest.json` | Configuração da extensão (nome, versão, site onde roda) |
+| `i18n.js` | Textos da extensão em português, inglês e espanhol; o idioma segue o do CRM |
+| `background.js` | Abre e fecha o menu do ícone na página do CRM |
+| `popup.html`, `popup.css`, `popup.js` | Menu do ícone (Verificar instâncias duplicadas) |
 | `lib.js` | Funções sem tela e sem rede usadas pelo `content.js`: leitura dos logs e dos cards, filtro, formatação de telefone e data, nome e telefone da sessão, conexões caídas. Os testes de unidade testam este arquivo |
 | `content.js` | Código que cria a barra, busca os logs, completa nome e telefone pela sessão, aplica os filtros, gera o CSV, abre a inspeção da sessão e mostra o aviso de conexão desconectada |
 | `hook.js` | Observa a chamada do Datacrazy à rota de logs e o login das outras chamadas à API, para a extensão reaproveitá-los, desenha o caminho da sessão nos blocos ao clicar num log e abre o calendário dos campos de data (roda no mundo da página, onde o `showPicker()` do Chrome funciona) |

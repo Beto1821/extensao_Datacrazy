@@ -89,7 +89,7 @@ async function abrir(cenario = {}) {
     const req = route.request();
     const u = new URL(req.url());
     const json = (status, body) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
-    if (u.pathname.startsWith("/flow/")) return route.fulfill({ contentType: "text/html", body: PAGE });
+    if (u.pathname.startsWith("/flow/") || u.pathname.startsWith("/config/")) return route.fulfill({ contentType: "text/html", body: PAGE });
     if (u.pathname === "/api/time") return json(200, { iso: new Date().toISOString() });
 
     const rp = u.pathname.match(/^\/api\/crm\/flow-sessions\/([^/]+)\/reprocess$/);
@@ -141,9 +141,13 @@ async function abrir(cenario = {}) {
 
   // localStorage de uma visita anterior (ex.: tags "reprocessado" salvas)
   if (sc.storage) await page.addInitScript(st => { for (const [k, v] of Object.entries(st)) localStorage.setItem(k, v); }, sc.storage);
-  // mesma ordem do manifest: hook.js antes da aplicação; lib.js, content.js e styles.css depois
+  // mesma ordem do manifest: i18n.js e hook.js antes da aplicação; lib.js, content.js e styles.css depois
+  // no CRM falso os scripts rodam como scripts da página: o objeto chrome das extensões não existe (fica vazio)
+  await page.addInitScript(() => { window.chrome ||= {}; });
+  // i18n.js antes de tudo (textos), nos dois mundos, como no manifest
+  await page.addInitScript({ content: fs.readFileSync(path.join(ROOT, "i18n.js"), "utf8") });
   await page.addInitScript({ content: fs.readFileSync(path.join(ROOT, "hook.js"), "utf8") });
-  await page.goto(`${ORIGIN}/flow/${FLOW}`);
+  await page.goto(`${ORIGIN}${sc.path || `/flow/${FLOW}`}`); // path: outra tela (ex.: /config/instances)
   await page.addStyleTag({ path: path.join(ROOT, "styles.css") });
   await page.addScriptTag({ path: path.join(ROOT, "lib.js") });
   await page.addScriptTag({ path: path.join(ROOT, "content.js") });
@@ -159,9 +163,9 @@ async function abrir(cenario = {}) {
     async aba(tab) { mark = stats.logsCalls.length; await page.getByRole("tab", { name: tab, exact: true }).click(); },
     // espera a lista Crazy carregar e a busca de sessões acabar
     async esperarLista(timeout = 30000) {
-      // primeiro a carga da extensão (take=200) que começou depois do último clique
+      // primeiro a carga da extensão (páginas maiores que as 30 da aplicação) que começou depois do último clique
       const t0 = Date.now();
-      while (!stats.logsCalls.slice(mark).some(c => c.asked === 200)) {
+      while (!stats.logsCalls.slice(mark).some(c => c.asked > 30)) {
         if (Date.now() - t0 > timeout) throw new Error("a extensão não buscou os logs");
         await page.waitForTimeout(100);
       }

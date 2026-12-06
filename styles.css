@@ -1,3 +1,4 @@
+/* GERADO por tools/montar.mjs (pública). Não edite aqui: edite as partes listadas em montagem.json. */
 [data-dcf-hidden="1"] { display: none !important; }
 
 .dcf-host:not([hidden]) { display: flex; flex-direction: column; min-height: 0; }
@@ -61,7 +62,6 @@ html.dark .dcf-bar input { color-scheme: dark; }
   padding-right: 20px;
   font-size: 12px;
 }
-.dcf-chunk { flex: none; display: flex; flex-direction: column; gap: 8px; }
 .dcf-item {
   --k: #a1a1aa;
   display: flex;
@@ -76,6 +76,19 @@ html.dark .dcf-bar input { color-scheme: dark; }
   transition: background .15s;
 }
 .dcf-item:hover { background: rgba(128, 128, 128, .11); }
+/* ✕ cancelar a sessão: ocupa a sobra à direita do card (o padding-right de 20px da lista), na altura inteira */
+.dcf-item { position: relative; }
+.dcf-kill { position: absolute; top: -1px; bottom: -1px; right: -21px; width: 18px; padding: 0; display: grid; place-items: center;
+  border: 0; border-radius: 6px; background: #dc2626; color: #fff; font-size: 11px; font-weight: 700; line-height: 1; cursor: pointer; }
+.dcf-kill:hover { background: #b91c1c; }
+.dcf-kill:disabled { background: #9ca3af; cursor: default; }
+/* sessão já encerrada: o mesmo ✕, com o vermelho apagado e sem ação, cortado por um X que vai de canto a canto
+   (esticado na altura do card), mais forte que o fundo para as linhas aparecerem; o motivo fica no hover */
+.dcf-kill.dcf-kill-off, .dcf-kill.dcf-kill-off:hover { background: #f8c4c4; cursor: not-allowed; }
+.dcf-kill-off svg { position: absolute; top: 3px; left: 2px; width: calc(100% - 4px); height: calc(100% - 6px); overflow: visible; }
+.dcf-kill-off svg path { fill: none; stroke: #ec7272; stroke-width: 1.6px; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.dcf-killsel:not(:disabled) { background: #dc2626 !important; border-color: #dc2626 !important; color: #fff !important; }
+.dcf-killsel:not(:disabled):hover { background: #b91c1c !important; }
 .dcf-k-ok   { --k: #22c55e; }
 .dcf-k-in   { --k: #3b82f6; }
 .dcf-k-warn { --k: #f59e0b; }
@@ -226,7 +239,13 @@ html.dark .dcf-bar input { color-scheme: dark; }
 .dcf-rp { padding: 1px 7px; border-radius: 999px; font-size: 10px; font-weight: 600; white-space: nowrap; }
 .dcf-rp-ok { color: #16a34a; background: #22c55e26; }
 .dcf-rp-fail { color: #dc2626; background: #ef444426; }
+.dcf-rp-wait { color: #2563eb; background: #3b82f626; }
 .dcf-chk { flex: none; align-self: center; margin: 0 -2px 0 0; cursor: pointer; }
+/* aba "Parados" (cópia da aba Erros): com ela aberta, a aba nativa ativa perde o sublinhado */
+[role="tablist"][data-dcf-stuck] > [role="tab"][data-state="active"]:not(.dcf-tab) {
+  border-bottom-width: 0 !important;
+  color: inherit !important;
+}
 .dcf-bar button[data-a="rpsel"]:not(:disabled) { background: #16a34a; border-color: #16a34a; color: #fff; }
 
 /* confirmação do reprocessar */
@@ -244,6 +263,8 @@ html.dark .dcf-bar input { color-scheme: dark; }
 .dcf-confirm .dcf-mtools { justify-content: flex-end; }
 .dcf-confirm .dcf-primary { background: #3b82f6; border-color: #3b82f6; color: #fff; }
 .dcf-confirm .dcf-primary:hover { background: #2563eb; }
+.dcf-confirm .dcf-primary.dcf-danger { background: #dc2626; border-color: #dc2626; }
+.dcf-confirm .dcf-primary.dcf-danger:hover { background: #b91c1c; }
 
 /* modal de inspeção da sessão */
 .dcf-modal-bg {
@@ -253,7 +274,7 @@ html.dark .dcf-bar input { color-scheme: dark; }
   display: grid;
   place-items: center;
   padding: 24px;
-  background: rgba(0, 0, 0, .55);
+  background: rgba(0, 0, 0, .28);
   font-size: 12px;
 }
 .dcf-modal {
@@ -393,6 +414,403 @@ html.dark .dcf-bar .dcf-date-pill:hover { background: rgba(226, 75, 74, .3); }
 .dcf-desk-cal-mes { height: 8px; background: #e24b4a; color: #fff; font-size: 6px; line-height: 8px; text-align: center; font-weight: 600; }
 .dcf-desk-cal-dia { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: #2c2c2a; }
 
+/* ações da Cloud API (/register etc.) */
+.dcf-act { display: flex; flex-direction: column; gap: 10px; max-width: 560px; }
+.dcf-act label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; opacity: .9; }
+.dcf-act input {
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(128, 128, 128, .35);
+  background: transparent;
+  color: inherit;
+  font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+/* dado da conexão só para ler e copiar (ID do número, PIN, telefone): texto, não campo; um clique seleciona o valor inteiro */
+.dcf-kv { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+.dcf-kv > span { opacity: .9; }
+.dcf-kv code { font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; user-select: all; cursor: text; }
+.dcf-kv i { opacity: .6; }
+.dcf-act-note { font-size: 12px; line-height: 1.45; opacity: .75; }
+/* separação e link em forma de botão (Token Debugger na seção Token) */
+.dcf-sep { border: 0; border-top: 1px solid rgba(128, 128, 128, .3); margin: 12px 0; }
+.dcf-mtools > a.dcf-link-btn { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 6px; border: 1px solid #3b82f6; font-size: 12px; text-decoration: none; cursor: pointer; }
+/* permissões do token que a chamada à Meta precisa */
+.dcf-perm { font-size: 12px; line-height: 1.45; padding: 6px 8px; border-radius: 6px; border-left: 3px solid #4a7bd0; background: rgba(74, 123, 208, .08); }
+.dcf-perm code { font-size: 11px; }
+.dcf-perm div { opacity: .8; margin-top: 2px; }
+.dcf-perm ul { margin: 4px 0; padding-left: 18px; }
+/* dropdown dos templates: busca fixa no topo e lista rolável embaixo */
+.dcf-dd { position: relative; }
+.dcf-dd-btn { width: 100%; text-align: left; padding: 6px 28px 6px 8px; border-radius: 6px; border: 1px solid rgba(128, 128, 128, .35);
+  background: transparent; color: inherit; font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; cursor: pointer; position: relative; }
+.dcf-dd-btn::after { content: "▾"; position: absolute; right: 10px; opacity: .6; }
+.dcf-dd-pop { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 5; border: 1px solid rgba(128, 128, 128, .35); border-radius: 8px;
+  background: var(--dcf-mbg, Canvas); box-shadow: 0 8px 24px rgba(0, 0, 0, .25); overflow: hidden; }
+.dcf-dd-pop[hidden] { display: none; }
+.dcf-dd-q { width: 100%; box-sizing: border-box; border: 0 !important; border-bottom: 1px solid rgba(128, 128, 128, .3) !important; border-radius: 0 !important; padding: 8px !important; }
+.dcf-dd-list { max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; }
+.dcf-dd-it { text-align: left; padding: 6px 8px; border: 0; background: transparent; color: inherit; cursor: pointer; font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.dcf-dd-it:hover { background: rgba(59, 130, 246, .14); }
+.dcf-dd-it[hidden], .dcf-dd-none[hidden] { display: none; }
+.dcf-dd-off { opacity: .55; }
+.dcf-dd-it:disabled { opacity: .35; cursor: not-allowed; text-decoration: line-through; }
+.dcf-dd-it:disabled:hover { background: transparent; }
+.dcf-dd-none { padding: 8px; }
+/* busca com texto: azul fraco; o mesmo azul realça o termo nos templates da lista */
+.dcf-act input.dcf-dd-q-on { background: rgba(59, 130, 246, .14); }
+.dcf-dd-it mark { background: rgba(59, 130, 246, .28); color: inherit; border-radius: 2px; }
+/* número salvo usado automaticamente (atendente = conexão): campo com borda amarela em destaque, como o aviso */
+.dcf-act input.dcf-input-warn { border: 2px solid #a16207; }
+.dcf-dark .dcf-act input.dcf-input-warn { border-color: #807000; }
+.dcf-save-num { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+.dcf-save-num > label { flex: 1 1 200px; }
+.dcf-save-num[hidden], .dcf-mtools[hidden] { display: none; }
+/* eventos do websocket do CRM no Testar envio */
+.dcf-ws-ev { border: 1px solid rgba(128, 128, 128, .3); border-radius: 6px; padding: 6px 8px; font-size: 12px; }
+.dcf-ws-meta { opacity: .65; font-size: 11px; }
+.dcf-ws-list { display: flex; flex-direction: column; gap: 6px; }
+/* contador da escuta: verde (0 a 5 s), azul (depois de 5 s), amarelo (depois de 10 s), vermelho (1 min ou mais) */
+.dcf-tm { font-variant-numeric: tabular-nums; }
+.dcf-tm-green { color: #22c55e; }
+.dcf-tm-blue { color: #3b82f6; }
+.dcf-tm-yellow { color: #a16207; }
+.dcf-dark .dcf-tm-yellow { color: #807000; }
+.dcf-tm-red { color: #ef4444; }
+.dcf-ws-ev > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; cursor: pointer; list-style: none; }
+.dcf-ws-ev > summary::-webkit-details-marker { display: none; }
+.dcf-ws-ev > summary::before { content: "▸"; opacity: .6; }
+.dcf-ws-ev[open] > summary::before { content: "▾"; }
+.dcf-ws-ev > summary .dcf-copy { margin-left: auto; }
+.dcf-ws-val { font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; padding: 1px 6px; border-radius: 4px; background: rgba(59, 130, 246, .14); }
+.dcf-json { margin-top: 6px; }
+/* texto enviado no cabeçalho do evento, em verde como no JSON */
+.dcf-ws-text { color: #22c55e; font-size: 12px; }
+.dcf-var-auto { font-size: 11px; color: #3b82f6; }
+.dcf-var-ex { font-size: 11px; opacity: .65; }
+/* variável do template: valor achado na conversa em azul; não achado, borda vermelha */
+.dcf-act input.dcf-var-auto-in { color: #3b82f6; }
+.dcf-act input.dcf-var-miss { border: 2px solid #ef4444; }
+.dcf-ws-ev .dcf-ws-text-long, .dcf-ws-ev[open] .dcf-ws-text-short { display: none; }
+.dcf-ws-ev[open] .dcf-ws-text-long { display: inline; white-space: pre-wrap; word-break: break-word; }
+/* "Recolher" do evento aberto: fica grudado no topo da área visível enquanto se rola o JSON */
+.dcf-ws-fold { position: sticky; top: 4px; float: right; z-index: 1; margin: 6px 0 0 8px; padding: 2px 8px; border-radius: 6px;
+  border: 1px solid rgba(128, 128, 128, .35); background: var(--dcf-mbg, Canvas); color: inherit; font-size: 11px; cursor: pointer; user-select: none; }
+.dcf-ws-fold:hover { background: rgba(128, 128, 128, .25); }
+/* status da mensagem (SENT, RECEIVED, READ, EDITED…) no cabeçalho fechado do evento, em amarelo como a linha marcada */
+.dcf-ws-status { font: 600 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; padding: 1px 6px; border-radius: 4px; background: rgba(234, 179, 8, .28); box-shadow: inset 3px 0 0 #a16207; }
+.dcf-jl { display: block; }
+/* linha do "status" da mensagem (a única marcada); texto da mensagem em verde; createdAt/updatedAt em azul */
+.dcf-jl-chg { background: rgba(234, 179, 8, .28); box-shadow: inset 3px 0 0 #a16207; }
+.dcf-jl-text { color: #22c55e; }
+.dcf-jl-date { color: #3b82f6; }
+/* cURL de cada chamada e botões de copiar */
+.dcf-curl { border: 1px solid rgba(128, 128, 128, .3); border-radius: 6px; padding: 6px 8px; }
+.dcf-curl-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 11px; opacity: .9; }
+.dcf-curl .dcf-raw { font-size: 11px; max-height: 180px; overflow: auto; }
+.dcf-res-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }
+.dcf-res-h .dcf-act-ok, .dcf-res-h .dcf-act-fail { margin-bottom: 0; }
+.dcf-copy {
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(128, 128, 128, .35);
+  background: rgba(128, 128, 128, .12);
+  color: inherit;
+  cursor: pointer;
+  font-size: 12px;
+}
+.dcf-copy:hover { background: rgba(128, 128, 128, .25); }
+/* chave "Modo privado" no topo do modal da conexão */
+/* aviso no topo do modal: as chamadas à Meta estão usando outro token (seção Token) */
+.dcf-tok-badge { flex: none; margin: 6px 16px 0; padding: 4px 8px; border-radius: 6px; border: 2px solid #a16207; color: #a16207; font-size: 12px; font-weight: 700; text-align: center; }
+.dcf-dark .dcf-tok-badge { border-color: #807000; color: #807000; }
+.dcf-tok-badge[hidden] { display: none; }
+.dcf-act textarea { padding: 6px 8px; border-radius: 6px; border: 1px solid rgba(128, 128, 128, .35); background: transparent; color: inherit;
+  font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; resize: vertical; word-break: break-all; }
+/* versão da Graph API no topo do modal da conexão Cloud API, ao lado do modo privado */
+.dcf-gver { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; padding-left: 10px; border-left: 1px solid rgba(128, 128, 128, .3); font-size: 12px; white-space: nowrap; }
+.dcf-gver select { font-size: 12px; padding: 2px 4px; border-radius: 6px; border: 1px solid rgba(128, 128, 128, .35); background: var(--dcf-mbg, Canvas); color: inherit; }
+.dcf-priv { display: inline-flex; align-items: center; gap: 6px; margin: 0 6px 0 8px; padding-left: 10px; border-left: 1px solid rgba(128, 128, 128, .3); font-size: 12px; cursor: pointer; user-select: none; }
+.dcf-priv input {
+  appearance: none;
+  position: relative;
+  width: 28px;
+  height: 16px;
+  margin: 0;
+  border-radius: 999px;
+  background: rgba(128, 128, 128, .45);
+  cursor: pointer;
+  transition: background .15s;
+}
+.dcf-priv input::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform .15s;
+}
+.dcf-priv input:checked { background: #3b82f6; }
+.dcf-priv input:checked::before { transform: translateX(12px); }
+.dcf-act .dcf-act-go { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+.dcf-act .dcf-act-go:hover { background: #2563eb; }
+.dcf-act .dcf-act-go:disabled { opacity: .6; cursor: default; }
+.dcf-act-warn { padding: 8px 10px; border-radius: 6px; border: 2px solid #a16207; color: #a16207; font-weight: 700; }
+.dcf-dark .dcf-act-warn { border-color: #807000; color: #807000; }
+.dcf-act-ok, .dcf-act-fail { margin-bottom: 6px; font-weight: 600; }
+.dcf-act-ok { color: #22c55e; }
+.dcf-act-fail { color: #ef4444; }
+.dcf-seg[hidden] { display: none; }
+.dcf-mnav button.dcf-off { opacity: .45; cursor: not-allowed; }
+.dcf-mnav button.dcf-off:hover { background: transparent; }
+.dcf-tip { position: fixed; z-index: 1; width: max-content; font-size: 12px; line-height: 1.5; background: var(--dcf-mbg, Canvas); }
+.dcf-nb { display: inline-block; }
+.dcf-act.dcf-act-wide { max-width: none; }
+.dcf-act select {
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(128, 128, 128, .35);
+  background: var(--dcf-mbg, Canvas);
+  color: inherit;
+  font-size: 12px;
+}
+.dcf-act-flow { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+/* aviso amarelo + botão: mesma linha quando couber; o botão ocupa o que sobra e desce se faltar espaço */
+.dcf-act-flow:has(> .dcf-act-warn) { flex-direction: row; flex-wrap: wrap; align-items: stretch; }
+.dcf-act-flow > .dcf-act-warn { flex: 0 1 auto; }
+.dcf-act-flow > .dcf-mtools { flex: 1 1 200px; align-items: stretch; }
+.dcf-act-flow > .dcf-mtools > button { flex: 1; text-align: center; }
+.dcf-mbody.dcf-mbody-solo { grid-template-columns: 1fr; }
+
+/* aviso de login expirado (401 nas chamadas ao CRM) */
+.tt-auth-warn {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 32px);
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid #b91c1c;
+  background: #fef2f2;
+  color: #7f1d1d;
+  font: 600 13px/1.4 system-ui, sans-serif;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .3);
+  pointer-events: auto;
+}
+.tt-auth-warn button { padding: 4px 10px; border-radius: 6px; border: 1px solid #b91c1c; background: #b91c1c; color: #fff; font: inherit; cursor: pointer; white-space: nowrap; }
+.tt-auth-warn button[data-a="close"] { background: transparent; color: #7f1d1d; }
+
+/* atalho de Conexões: vai e volta entre a cor normal e amarelo, com fade, a cada segundo; no amarelo a linha engrossa e ganha brilho.
+   No tema escuro a página passa por um filtro invert(): #908700 é o tom mais vivo medido na tela */
+.tt-nav-connections svg { --tt-blink: #ffd000; --tt-glow: #ffd000; animation: tt-blink 2s ease-in-out infinite; }
+html.dark-theme .tt-nav-connections svg { --tt-blink: #908700; --tt-glow: #908700; }
+/* alguma conexão desconectada: o atalho pisca em vermelho no lugar do amarelo (tema escuro medido na tela, pelo filtro) */
+.tt-nav-connections.tt-nav-down svg { --tt-blink: #e02424; --tt-glow: #e02424; }
+html.dark-theme .tt-nav-connections.tt-nav-down svg { --tt-blink: #ff6a6a; --tt-glow: #ff6a6a; }
+@keyframes tt-blink {
+  0%, 100% { filter: drop-shadow(0 0 0 transparent); stroke-width: 2; }
+  50% { color: var(--tt-blink); filter: drop-shadow(0 0 4px var(--tt-glow)); stroke-width: 2.8; }
+}
+.dcf-qr { display: block; width: 240px; height: 240px; margin: 8px 0; background: #fff; }
+/* busca nos dados: onde o log bateu */
+.dcf-dqhit { font-family: ui-monospace, monospace; font-size: 11px; opacity: .75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* execução fixada para o seletor de variáveis */
+.dcf-pin:hover { color: #d97706; }
+.dcf-pin.dcf-pin-on { opacity: 1; color: #d97706; }
+.dcf-rp-pin { color: #b45309; background: #f59e0b2e; }
+/* botão "Suporte" (Gleap): X no canto; escondido até o F5 depois do clique */
+html.tt-hide-support .bb-feedback-button { display: none !important; }
+.tt-support-x {
+  position: absolute; top: -8px; right: -8px; z-index: 2;
+  width: 18px; height: 18px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: #374151; color: #fff; border: 1px solid #fff;
+  font: 700 13px/1 system-ui, sans-serif; cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .4);
+}
+.tt-support-x:hover { background: #dc2626; }
+/* instâncias duplicadas: card pisca em amarelo (mesmo ritmo do atalho de Conexões); no tema escuro o
+   CRM inverte a página, então a cor é a que aparece amarela depois do filtro */
+/* fundo fixo na cor do conjunto (--tt-dup-bg, definido pelo hook.js); a borda pisca em amarelo */
+.tt-dup { --tt-dup: #ffd000; --tt-dup-tint: color-mix(in srgb, var(--tt-dup-bg, #ffd000) 20%, transparent);
+  animation: tt-dup-blink 2s ease-in-out infinite; }
+html.dark-theme .tt-dup { --tt-dup: #908700; }
+@keyframes tt-dup-blink {
+  0%, 100% { box-shadow: 0 0 0 1px transparent, inset 0 0 0 999px var(--tt-dup-tint); }
+  50% { box-shadow: 0 0 0 3px var(--tt-dup), 0 0 14px var(--tt-dup), inset 0 0 0 999px var(--tt-dup-tint); }
+}
+/* andamento dentro do painel de duplicadas; o amarelo de espera usa o tom medido no tema escuro (#908700) */
+.tt-dprog { --tt-wait: #d97706; margin: 8px 0 10px; }
+html.dark-theme .tt-dprog { --tt-wait: #908700; }
+.tt-dprog-bar { height: 6px; border-radius: 3px; background: #e5e7eb; overflow: hidden; }
+.tt-dprog-bar > div { height: 100%; width: 0; background: #3b82f6; transition: width .2s; }
+.tt-dprog-m { margin-top: 6px; color: #374151; font-size: 12px; }
+.tt-dprog-wait .tt-dprog-bar > div { background: var(--tt-wait); }
+.tt-dprog-wait .tt-dprog-m { color: var(--tt-wait); font-weight: 600; }
+.tt-dprog-ok .tt-dprog-bar > div { background: #16a34a; }
+.tt-dprog-fail .tt-dprog-bar > div { background: #dc2626; }
+.tt-dprog-fail .tt-dprog-m { color: #dc2626; }
+/* painel fixo à direita com o resultado das duplicadas (fecha só no X). Caixa clara: o filtro do tema escuro a escurece */
+.tt-dpanel { position: fixed; top: 72px; right: 16px; z-index: 2147482999; width: min(320px, calc(100vw - 32px));
+  max-height: calc(100vh - 100px); overflow-y: auto; padding: 12px; border-radius: 10px; border: 1px solid #e5e7eb;
+  background: #fff; color: #111827; box-shadow: 0 6px 24px rgba(0, 0, 0, .25); font: 13px/1.4 system-ui, sans-serif; }
+.tt-dpanel-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; }
+.tt-dpanel-x { border: 0; background: transparent; color: inherit; font-size: 20px; line-height: 1; cursor: pointer; padding: 0 4px; }
+.tt-dpanel-s { margin: 4px 0 10px; color: #4b5563; font-size: 12px; }
+.tt-dpanel-g { border-left: 4px solid var(--c); padding: 6px 8px; margin-bottom: 8px; border-radius: 6px;
+  background: color-mix(in srgb, var(--c) 12%, transparent); }
+.tt-dpanel-m { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 12px; margin-bottom: 4px; }
+.tt-dpanel-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+.tt-dpanel-n { display: block; width: 100%; text-align: left; border: 0; background: transparent; color: inherit;
+  padding: 3px 4px; border-radius: 4px; cursor: pointer; font: inherit; }
+.tt-dpanel-n:hover { background: rgba(0, 0, 0, .06); text-decoration: underline; }
+/* card escolhido no painel: um pulso a mais */
+.tt-dup-focus { outline: 3px solid var(--tt-dup, #ffd000); outline-offset: 3px; }
+.tt-dpanel-q { display: block; width: 100%; box-sizing: border-box; margin: 0 0 8px; padding: 7px 9px; border: 1px solid #d1d5db;
+  border-radius: 6px; background: #fff; color: #111827; font: inherit; }
+.tt-dpanel-q[hidden] { display: none; }
+.tt-dpanel-gh { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 2px 0 4px;
+  border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; font: inherit; }
+.tt-dpanel-gh:hover .tt-dpanel-m { text-decoration: underline; }
+.tt-dpanel-c { font-size: 11px; color: #6b7280; }
+.tt-dpanel-e { color: #6b7280; font-size: 12px; padding: 6px 2px; }
+.tt-dpanel-hit { margin-left: 4px; padding: 0 5px; border-radius: 999px; font-size: 10px; color: #4b5563; background: #e5e7eb; }
+.tt-dpanel-o { margin-top: 4px; padding: 6px 8px; border-left: 4px solid #9ca3af; border-radius: 6px; background: #f3f4f6; }
+.tt-dpanel-ot { font-weight: 600; font-size: 12px; margin-bottom: 4px; color: #4b5563; }
+.tt-card-phone { white-space: nowrap; }
+/* painel recolhido: só o cabeçalho, como uma aba no topo; clicar abre de novo */
+.tt-dpanel.tt-dpanel-min { top: 8px; padding: 6px 10px; max-height: none; overflow: hidden; width: auto; }
+.tt-dpanel.tt-dpanel-min > :not(.tt-dpanel-h) { display: none; }
+.tt-dpanel.tt-dpanel-min .tt-dpanel-h { cursor: pointer; font-size: 13px; }
+.tt-dpanel.tt-dpanel-min .tt-dpanel-title::before { content: "▸ "; }
+.tt-dpanel.tt-dpanel-min .tt-dpanel-x { display: none; }
+.tt-dpanel-max { display: none; border: 0; background: transparent; color: inherit; font-size: 16px; line-height: 1; cursor: pointer; padding: 0 4px; }
+.tt-dpanel.tt-dpanel-min .tt-dpanel-max { display: inline; }
+.tt-dpanel-max:hover, .tt-dpanel-x:hover { color: #2563eb; }
+
+/* menu da extensão (caixa flutuante no canto superior direito; o ícone abre e fecha). Mesmas cores nos dois temas do CRM */
+.tt-menu { position: fixed; inset: 64px 16px auto auto; margin: 0; padding: 0; color: inherit; z-index: 2147483000; width: min(340px, calc(100vw - 32px));
+  border: 1px solid #5a7ea6; border-radius: 10px; background: #eaf3fc; box-shadow: 0 8px 28px rgba(0, 0, 0, .3); overflow: hidden; }
+.tt-menu-bar { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 6px 14px; background: #c6dff6;
+  color: #0b1a2b; font: 700 14px/1.4 system-ui, sans-serif; border-bottom: 1px solid #5a7ea6; }
+.tt-menu-x { border: 0; background: transparent; color: #0b1a2b; font-size: 16px; cursor: pointer; padding: 2px 6px; border-radius: 4px; }
+.tt-menu-x:hover { background: #9ccbf6; color: #000; }
+.tt-menu-frame { display: block; width: 100%; height: 320px; border: 0; background: #eaf3fc; }
+/* sem filtro aqui: a caixa está na camada superior (popover), que o filtro do tema escuro do CRM não alcança */
+
+/* cartão do erro do log (no topo do Datasources da inspeção) */
+.dcf-et-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; color: #9a0f15; font-size: 13px; }
+.dcf-et-copy { border: 1px solid #5a7ea6; background: #9ccbf6; color: #0b1a2b; border-radius: 6px; padding: 3px 10px; font: 600 12px system-ui, sans-serif; cursor: pointer; }
+.dcf-et-msg { margin-bottom: 8px; padding: 6px 8px; border-radius: 6px; background: #fbe3e3; color: #7a0c11; font-weight: 600; }
+.dcf-et-row { display: flex; gap: 8px; align-items: baseline; margin: 3px 0; }
+.dcf-et-row > span { flex: none; min-width: 110px; color: #2a3d52; }
+.dcf-et-row code { font: 11px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #eaf3fc; color: #0b1a2b; padding: 1px 6px; border-radius: 4px; word-break: break-all; }
+.dcf-et-row b { word-break: break-word; }
+.dcf-et-lbl { margin: 8px 0 3px; color: #2a3d52; font-weight: 700; }
+.dcf-et-pre { margin: 0; padding: 8px; border: 1px solid #c3d6ea; border-radius: 6px; background: #f3f7fb; color: #0b1a2b;
+  font: 11px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-word; max-height: 210px; overflow: auto; }
+.dcf-errpill { cursor: pointer; }
+.dcf-et-k { color: #0b4a8f; font-weight: 600; }
+.dcf-et-s { color: #0f5a2a; }
+.dcf-et-n { color: #7a3600; }
+.dcf-et-z { color: #5b1a8f; font-weight: 600; }
+.dcf-errcard mark.dcf-et-empty { background: #fde0e0; color: #9a0f15; font-weight: 700; padding: 0 3px; border-radius: 3px; outline: 1px solid #9a0f15; }
+
+/* Datasources da inspeção: JSON colorido, recolhível, com copiar por chave; o erro no topo */
+.dcf-jview { font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.dcf-jview > details.dcf-jx, .dcf-jview > .dcf-jl { margin-bottom: 4px; }
+.dcf-jx > summary { cursor: pointer; list-style: none; }
+.dcf-jx > summary::-webkit-details-marker { display: none; }
+.dcf-jx > summary::before { content: "▸"; display: inline-block; width: 14px; opacity: .7; }
+.dcf-jx[open] > summary::before { content: "▾"; }
+.dcf-jx:not([open]) > summary::after { content: " …"; opacity: .7; }
+.dcf-jx:not([open]) + * { margin-top: 0; }
+.dcf-jx[open] > summary .dcf-jn, .dcf-jx:not([open]) > .dcf-jl { display: none; }
+.dcf-jn { margin-left: 6px; font-size: 10px; opacity: .65; }
+.dcf-jin { padding-left: 18px; border-left: 1px dashed rgba(128, 128, 128, .35); margin-left: 6px; }
+.dcf-jl { white-space: pre-wrap; word-break: break-word; }
+.dcf-jx > .dcf-jl { padding-left: 14px; }
+.dcf-jcopy { visibility: hidden; margin-left: 8px; padding: 0 6px; border: 1px solid rgba(128, 128, 128, .5); border-radius: 4px;
+  background: transparent; color: inherit; font: 11px/1.5 system-ui, sans-serif; cursor: pointer; vertical-align: 1px; }
+.dcf-jl:hover > .dcf-jcopy, .dcf-jx > summary:hover > .dcf-jcopy { visibility: visible; }
+.dcf-jview mark.dcf-et-empty { background: #fde0e0; color: #9a0f15; font-weight: 700; padding: 0 3px; border-radius: 3px; outline: 1px solid #9a0f15; }
+.dcf-errpick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; font: 12px system-ui, sans-serif; }
+.dcf-errpick button { padding: 3px 10px; border: 1px solid rgba(128, 128, 128, .5); border-radius: 6px; background: transparent; color: inherit; cursor: pointer; font: inherit; }
+.dcf-errpick button.dcf-on { background: #3b82f6; border-color: #3b82f6; color: #fff; font-weight: 600; }
+.dcf-errcard { margin-bottom: 12px; padding: 10px 12px; border: 1px solid #5a7ea6; border-radius: 10px; background: #ffffff; color: #0b1a2b; font: 12px/1.45 system-ui, sans-serif; max-width: 760px; }
+.dcf-errcard .dcf-et-pre { max-height: 260px; }
+.dcf-errblock { margin-bottom: 12px; padding: 8px 10px; border-left: 4px solid #b91c1c; border-radius: 6px; background: rgba(185, 28, 28, .07); }
+.dcf-errblock-h { margin-bottom: 4px; color: #9a0f15; font: 700 13px system-ui, sans-serif; }
+/* cada chave raiz do Datasources é um dado de uma origem: um cartão separado, como o "Bloco com Erro" */
+.dcf-dsroot { margin-bottom: 15px; padding: 9px 15px 9px 12px; border: 1px solid rgba(43, 95, 158, .28); border-left: 4px solid #2b5f9e; border-radius: 6px; background: rgba(43, 95, 158, .05); }
+.dcf-dsroot:nth-of-type(even) { border-color: rgba(14, 124, 134, .28); border-left-color: #0e7c86; background: rgba(14, 124, 134, .05); }
+.dcf-dsroot > .dcf-jx, .dcf-dsroot > .dcf-jl { margin: 0; }
+.dcf-dsroot > .dcf-jx > summary, .dcf-dsroot > .dcf-jl:first-child > .dcf-et-k { font: 700 13px/1.7 system-ui, sans-serif; color: #0b3a6e; }
+.dcf-dsroot:nth-of-type(even) > .dcf-jx > summary { color: #075158; }
+.dcf-dsroot > .dcf-jx > summary .dcf-et-k { color: inherit; }
+.dcf-dsroot > .dcf-jx[open] > summary { margin-bottom: 6px; padding-bottom: 5px; border-bottom: 1px solid rgba(128, 128, 128, .25); }
+.dcf-dsroot > .dcf-jx > .dcf-jin { border-left: 0; margin-left: 0; padding-left: 21px; }
+
+/* tamanho do texto (− 100% +): lista de logs e conteúdo da inspeção, cada um com o seu controle */
+.dcf-list { zoom: var(--dcf-logs-zoom, 1); }
+.dcf-mcontent { zoom: var(--dcf-modal-zoom, 1); }
+.dcf-zoom { display: inline-flex; align-items: center; gap: 2px; }
+.dcf-zoom button { min-width: 30px; padding: 3px 6px; font-weight: 700; font-size: 14px; line-height: 1; }
+.dcf-zoomlbl { margin-right: 2px; font-size: 12px; opacity: .85; }
+.dcf-zoom .dcf-zoomv { min-width: 46px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.dcf-day .dcf-zoom { text-transform: none; letter-spacing: 0; font-weight: 600; opacity: 1; }
+.dcf-day .dcf-zoom button { padding: 1px 6px; border: 1px solid rgba(128, 128, 128, .45); border-radius: 5px; background: transparent; color: inherit; cursor: pointer; font-size: 12px; min-width: 24px; }
+.dcf-day .dcf-zoom .dcf-zoomv { min-width: 42px; font-size: 11px; }
+.dcf-day .dcf-zoomlbl { font-size: 11px; }
+.dcf-loading-rate { margin: 6px 0; font-weight: 700; color: #b45309; }
+/* janela deslizante da lista de logs: espaçadores e posição para medir os itens */
+.dcf-list { position: relative; }
+.dcf-spacer { flex: none; margin: -4px 0; }
+.dcf-day .dcf-winrange { text-transform: none; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+
+/* Simplificado: campos adicionais da aba Parâmetros como formulário (nome | valor | tipo). O zoom do modal (.dcf-mcontent) escala tudo junto */
+.dcf-af { margin: 0 0 14px; border: 1px solid rgba(128, 128, 128, .3); border-radius: 8px; overflow: hidden; font: 13px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.dcf-af-h { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; padding: 8px 12px; background: rgba(128, 128, 128, .08); border-bottom: 1px solid rgba(128, 128, 128, .3); }
+.dcf-af-h span { opacity: .6; font-size: 12px; }
+.dcf-af-h .dcf-af-path { margin-left: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; }
+.dcf-af-grid { display: grid; grid-template-columns: minmax(8em, max-content) minmax(0, 1fr) max-content; }
+.dcf-af-grid > div { padding: 6px 12px; border-bottom: 1px solid rgba(128, 128, 128, .18); min-width: 0; }
+.dcf-af-grid > div:nth-last-child(-n+3) { border-bottom: 0; }
+.dcf-af-th { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; opacity: .6; background: rgba(128, 128, 128, .04); }
+.dcf-af-name { font-weight: 600; align-self: start; padding-top: 10px !important; overflow-wrap: anywhere; border-right: 1px solid rgba(128, 128, 128, .12); }
+.dcf-af-val { padding: 4px 8px; min-height: 1.45em; background: rgba(128, 128, 128, .07); border: 1px solid rgba(128, 128, 128, .25); border-radius: 5px; color: inherit; opacity: .85; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; cursor: text; }
+.dcf-af-val.dcf-af-empty { opacity: .5; }
+.dcf-af-type { align-self: start; padding-top: 10px !important; font-size: 11px; opacity: .6; white-space: nowrap; border-left: 1px solid rgba(128, 128, 128, .12); }
+.dcf-af-none { grid-column: 1 / -1; opacity: .6; }
+.dcf-mtitle .dcf-simple { margin-left: 14px; font-weight: 400; vertical-align: middle; }
+/* copiar valor na aba Parâmetros (árvore e campos adicionais) */
+.dcf-tcopy { display: none; }
+.dcf-pview .dcf-tcopy { display: inline-block; margin-left: 8px; padding: 0 5px; font-size: 11px; line-height: 1.5; color: inherit; background: transparent; border: 1px solid rgba(128, 128, 128, .45); border-radius: 4px; cursor: pointer; opacity: .45; vertical-align: middle; }
+.dcf-pview .dcf-tcopy:hover { opacity: 1; background: rgba(128, 128, 128, .12); }
+.dcf-af-cell { display: flex; align-items: flex-start; gap: 6px; }
+.dcf-af-cell .dcf-af-val { flex: 1; min-width: 0; }
+.dcf-pview .dcf-af-copy { margin: 3px 0 0; opacity: .6; }
+/* origem do campo adicional (quem gravou / esvaziou) */
+.dcf-af-vwrap { flex: 1; min-width: 0; }
+.dcf-af-row { display: flex; align-items: flex-start; gap: 6px; }
+.dcf-af-orig { margin-top: 4px; font-size: 11px; opacity: .75; overflow-wrap: anywhere; }
+.dcf-af-orig code { font-size: 11px; padding: 0 3px; border-radius: 3px; background: rgba(128, 128, 128, .12); }
+.dcf-af-orig-empty { color: #b91c1c; opacity: 1; }
+.dcf-af-also { opacity: .7; }
+.dcf-af-note { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; }
+.dcf-af-noteerr { color: #b91c1c; opacity: 1 !important; }
+/* chat: "Marcar como lida" nas Ações em massa (item da extensão dentro do menu do CRM) */
+.tt-mr { cursor: pointer; }
+.tt-mr:not(.tt-mr-off):hover { background: rgba(128, 128, 128, .14); }
+.tt-mr.tt-mr-off { opacity: .5; pointer-events: none; }
+.tt-mr .tt-mr-txt { font-size: 12px; font-weight: 300; }
 /* aviso de conexão desconectada: canto de cima, abaixo do ícone da extensão.
    Fechado é uma etiqueta; aberto, a mesma superfície cresce com a lista e as ações. */
 .dcf-conn {
@@ -513,8 +931,11 @@ html.dark .dcf-conn {
 }
 .dcf-conn-menu li span { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dcf-conn-menu li.dcf-conn-new { color: var(--dcf-conn-fg); font-weight: 600; }
+/* título da parte das duplicadas na lista do aviso */
+.dcf-conn-menu li.dcf-conn-sec { min-height: 22px; margin-top: 4px; color: var(--dcf-conn-muted); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.dcf-conn-menu li.dcf-conn-sec::before { display: none; }
 .dcf-conn-mix li.dcf-conn-new::after {
-  content: "Nova";
+  content: attr(data-nova);
   flex: none;
   margin-left: auto;
   padding: 1px 7px;
@@ -524,6 +945,7 @@ html.dark .dcf-conn {
   font-size: 11px;
 }
 .dcf-conn-actions { display: flex; gap: 6px; }
+.dcf-conn-actions [hidden] { display: none; }
 .dcf-conn-actions a,
 .dcf-conn-actions button {
   box-sizing: border-box;

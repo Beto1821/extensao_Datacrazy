@@ -55,7 +55,13 @@ jobs:
         run: |
           # LEIA-ME fora (visível ao extrair) e dentro da pasta da extensão
           mkdir -p dist/pkg/extensao-datacrazy
-          cp -r LEIA-ME.txt manifest.json hook.js lib.js content.js styles.css icons dist/pkg/extensao-datacrazy/
+          cp -r LEIA-ME.txt manifest.json i18n.js hook.js lib.js content.js styles.css popup.html popup.css popup.js background.js icons dist/pkg/extensao-datacrazy/
+          # barra o zip se faltar qualquer arquivo citado no manifest ou no popup.html
+          faltando=0
+          for f in $(jq -r '[.background.service_worker, .action.default_popup, (.content_scripts[]? | (.js[]?, .css[]?)), (.icons[]?)] | .[] | select(. != null)' manifest.json; grep -oE '(src|href)="[^"]+"' popup.html | cut -d'"' -f2); do
+            if [ ! -f "dist/pkg/extensao-datacrazy/$f" ]; then echo "Falta no zip: $f"; faltando=1; fi
+          done
+          [ "$faltando" = 0 ] || exit 1
           cp LEIA-ME.txt dist/pkg/
           cd dist/pkg && zip -r -X ../datacrazy-filtro-logs.zip LEIA-ME.txt extensao-datacrazy && cd ..
           unzip -l datacrazy-filtro-logs.zip

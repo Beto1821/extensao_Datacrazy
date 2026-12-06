@@ -60,12 +60,15 @@ test("Criar lead: nome do log fica, só o telefone vem da sessão", comCrm({
   assert.deepEqual(await crm.itens(), [{ sid: "s0", name: "Nome do Lead", phone: "+55 (11) 98765-4321" }]);
 }));
 
-test("log com nome e telefone não busca a sessão", comCrm({
-  logs: { [`${A}|succeeded`]: [log(A, "succeeded", 0, { lead: { name: "Completo" }, contactId: "5511987654321" })] }
+test("log com nome e telefone: nome do log; a sessão só é lida uma vez, para saber se já encerrou", comCrm({
+  logs: { [`${A}|succeeded`]: [log(A, "succeeded", 0, { lead: { name: "Completo" }, contactId: "5511987654321" })] },
+  sessions: { s0: session("s0", "Outro Nome", "5521900000000") }
 }, async crm => {
   await crm.abrirBloco(A);
   await crm.esperarLista();
-  assert.deepEqual(crm.stats.sessionCalls, {});
+  await crm.page.waitForTimeout(600); // conferência de sessão encerrada (✕) dos cards na tela
+  assert.equal((await crm.itens())[0].name, "Completo");
+  assert.ok((crm.stats.sessionCalls.s0 || 0) <= 1, "no máximo uma leitura da sessão");
 }));
 
 test("no máximo 6 sessões ao mesmo tempo, uma vez cada, com cache entre abas", comCrm({
@@ -188,7 +191,10 @@ test("▶ reprocessa a sessão a partir do bloco do log, depois de confirmar", c
   await p.locator('.dcf-confirm [data-a="ok"]').click();
   await p.locator(".dcf-rp-ok").waitFor();
   assert.deepEqual(crm.stats.reprocessCalls, [{ id: "s0", body: { reprocessFromBlockId: A }, type: "application/json" }]);
-  const salvo = JSON.parse(await p.evaluate(() => localStorage.getItem("dcf-reproc")));
+  // a tag fica salva por empresa (dcf-reproc:{empresa}) assim que a empresa ativa é conhecida
+  await p.evaluate(() => window.postMessage({ source: "dcf-hook", type: "tenant", id: "empresa-teste" }, location.origin));
+  await p.waitForFunction(() => localStorage.getItem("dcf-reproc:empresa-teste"));
+  const salvo = JSON.parse(await p.evaluate(() => localStorage.getItem("dcf-reproc:empresa-teste")));
   assert.deepEqual(Object.keys(salvo), [`s0|${A}`]);
 }));
 
@@ -228,7 +234,7 @@ test("▶ com erro mostra a falha no card e libera o botão", comCrm({
   await p.locator(".dcf-play").click();
   await p.locator('.dcf-confirm [data-a="ok"]').click();
   await p.locator(".dcf-rp-fail").waitFor();
-  assert.equal(await p.locator(".dcf-rp-fail").innerText(), "falhou: HTTP 400");
+  assert.equal(await p.locator(".dcf-rp-fail").innerText(), "falhou: HTTP 400: erro simulado"); // com a mensagem do CRM
   assert.equal(await p.locator(".dcf-play").isDisabled(), false);
   assert.equal(crm.stats.reprocessCalls.length, 1, "erro 400 não repete o pedido");
 }));
@@ -236,12 +242,12 @@ test("▶ com erro mostra a falha no card e libera o botão", comCrm({
 // log com nome e telefone: não busca a sessão
 const comLead = (block, type, i, name) => log(block, type, i, { lead: { name }, contactId: `551190000000${i}` });
 
-test("sem aba Parados ao lado de Erros", comCrm({
+test("aba Parados ao lado de Erros", comCrm({
   logs: { [`${A}|succeeded`]: [comLead(A, "succeeded", 0, "Lead 0")] }
 }, async crm => {
   await crm.abrirBloco(A);
   await crm.esperarLista();
-  assert.deepEqual(await crm.page.getByRole("tab").allInnerTexts(), ["Entraram", "Sucessos", "Alertas", "Erros"]);
+  assert.deepEqual(await crm.page.getByRole("tab").allInnerTexts(), ["Entraram", "Sucessos", "Alertas", "Erros", "Parados"]);
 }));
 
 test("caixinhas: reprocessa os selecionados um por vez, sessão repetida uma vez só", comCrm({
@@ -268,42 +274,41 @@ test("caixinhas: reprocessa os selecionados um por vez, sessão repetida uma vez
   assert.equal(await btn.innerText(), "Reprocessar selecionados (1)", "a que falhou continua marcada");
 }));
 
-test("lista grande: desenha só perto da área visível, sessões visíveis primeiro, rolagem não pula", comCrm({
-  logs: { [`${I}|succeeded`]: Array.from({ length: 1000 }, (_, i) => log(I, "succeeded", i, i < 900 ? { lead: { name: `L${i}` }, contactId: `55119${i}` } : {})) },
-  sessions: Object.fromEntries(Array.from({ length: 100 }, (_, i) => [`s${900 + i}`, session(`s${900 + i}`, `Pessoa ${900 + i}`, `55119${900 + i}`)])),
+test("lista grande: janela de no máximo 1000 logs na tela, que anda com a rolagem; filtro vê todos", comCrm({
+  logs: { [`${I}|succeeded`]: Array.from({ length: 2500 }, (_, i) => log(I, "succeeded", i, i < 2400 ? { lead: { name: `L${i}` }, contactId: `55119${i}` } : {})) },
+  sessions: Object.fromEntries(Array.from({ length: 100 }, (_, i) => [`s${2400 + i}`, session(`s${2400 + i}`, `Pessoa ${2400 + i}`, `55119${2400 + i}`)])),
   sessionDelay: 30
 }, async crm => {
   const p = crm.page;
   await crm.abrirBloco(I);
-  await p.locator(".dcf-list .dcf-item").first().waitFor();
-  assert.ok(await p.locator(".dcf-item").count() < 300, "não desenha os 1000 cards");
-  assert.equal(await crm.contador(), "Mostrando 1000 de 1000");
+  await crm.esperarLista(60000);
+  assert.equal(await crm.contador(), "Mostrando 2.500 de 2.500");
+  assert.ok(await p.locator(".dcf-item").count() <= 1000, "não desenha os 2500 cards");
 
-  // rola até o fim durante a busca das sessões: os cards do fim aparecem e a rolagem fica onde está
-  const painel = () => document.querySelector("#sheet"); // no CRM falso quem rola é o painel
-  await p.waitForFunction(() => {
-    const sc = document.querySelector("#sheet");
-    sc.scrollTop = sc.scrollHeight; // a altura muda conforme os blocos são desenhados
-    return document.querySelector('.dcf-item[data-sid="s999"]');
-  }, null, { polling: 100 });
-  const naoRolou = await p.evaluate(`(${painel})().scrollTop`);
-  await p.waitForFunction(() => /Pessoa 999/.test(document.querySelector('.dcf-item[data-sid="s999"] .dcf-name')?.textContent));
-  assert.ok(Math.abs(await p.evaluate(`(${painel})().scrollTop`) - naoRolou) < 400, "a rolagem não volta ao topo");
-  assert.ok(await p.locator(".dcf-item").count() < 300, "cards antigos saem da tela");
-  await crm.esperarLista();
+  // no CRM a lista rola sozinha dentro do painel: aqui ela ganha altura fixa
+  await p.evaluate(() => { [...document.querySelectorAll(".dcf-list")].find(l => l.offsetParent !== null).style.maxHeight = "600px"; });
+  const rolarAte = (sid, fim) => p.waitForFunction(([sid, fim]) => {
+    const v = [...document.querySelectorAll(".dcf-list")].find(l => l.offsetParent !== null);
+    v.scrollTop = fim ? v.scrollHeight : 0; // a janela anda e a altura muda: rola de novo até o card aparecer
+    return document.querySelector(`.dcf-item[data-sid="${sid}"]`);
+  }, [sid, fim], { polling: 100, timeout: 30000 });
+  await rolarAte("s2499", true);
+  await p.waitForFunction(() => /Pessoa 2499/.test(document.querySelector('.dcf-item[data-sid="s2499"] .dcf-name')?.textContent));
+  assert.ok(await p.locator(".dcf-item").count() <= 1000, "cards do começo saem da tela");
+  assert.equal(await p.locator('.dcf-item[data-sid="s0"]').count(), 0);
 
-  // volta ao topo: cards redesenhados, filtro continua funcionando
-  await p.evaluate(`(${painel})().scrollTop = 0`);
-  await p.locator('.dcf-item[data-sid="s0"]').waitFor();
-  await p.fill('.dcf-bar input[data-k="q"]', "pessoa 950");
-  await p.waitForFunction(() => document.querySelector(".dcf-count").textContent === "Mostrando 1 de 1000");
-  assert.deepEqual((await crm.itens()).map(i => i.name), ["Pessoa 950"]);
+  // volta ao topo: cards redesenhados, filtro procura nos 2500
+  await rolarAte("s0", false);
+  await p.fill('.dcf-bar input[data-k="q"]', "pessoa 2450");
+  await p.waitForFunction(() => document.querySelector(".dcf-count").textContent === "Mostrando 1 de 2.500");
+  assert.deepEqual((await crm.itens()).map(i => i.name), ["Pessoa 2450"]);
 }));
 
 // conexão no formato de /api/messaging/instances
 const conexao = (id, name, status, over = {}) => ({ id, name, status, isActive: true, deletedAt: null, provider: "UAZAPI", ...over });
 
-test("aviso de conexão: aparece, Ciente fecha, outra conexão caindo reabre", comCrm({
+test("aviso de conexão (tela Conexões): aparece, Ciente fecha, outra conexão caindo reabre", { timeout: 90000 }, comCrm({
+  path: "/config/instances",
   instances: [conexao("c1", "WPP API (9033)", "CONNECTED"), conexao("c2", "Daniel Cunha (6699)", "DISCONNECTED"),
               conexao("c3", "backup equipe", "DISCONNECTED", { isActive: false })]
 }, async crm => {
@@ -318,8 +323,12 @@ test("aviso de conexão: aparece, Ciente fecha, outra conexão caindo reabre", c
   assert.equal(await p.locator(".dcf-conn").count(), 0, "Ciente fecha o aviso");
 
   // a aplicação lista as conexões de novo (tela Conexões): a mesma queda não reabre o aviso
-  const listar = () => p.evaluate(() => window.fetch("https://messaging.g1.datacrazy.io/api/messaging/instances?take=50&skip=0",
-    { headers: { authorization: "Bearer token-teste" } }));
+  // a extensão só confere de novo se a última conferência tiver mais de 10 s (não duplica o GET da tela)
+  const listar = async () => {
+    await p.waitForTimeout(10500);
+    await p.evaluate(() => window.fetch("https://messaging.g1.datacrazy.io/api/messaging/instances?take=50&skip=0",
+      { headers: { authorization: "Bearer token-teste" } }));
+  };
   await listar();
   await p.waitForTimeout(300);
   assert.equal(await p.locator(".dcf-conn").count(), 0);

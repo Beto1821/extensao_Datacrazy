@@ -1,0 +1,75 @@
+/* GERADO por tools/montar.mjs (pública). Não edite aqui: edite as partes listadas em montagem.json. */
+:root { color-scheme: light;
+  /* uma paleta só, igual nos temas claro e escuro do CRM: fundo azul bem claro, botões azul-claro, texto escuro */
+  --bg: #eaf3fc; --surface: #d4e6f8; --text: #0b1a2b; --muted: #2a3d52; --border: #5a7ea6;
+  --input: #ffffff; --accent: #9ccbf6; --on-accent: #0b1a2b; --link: #0b4a8f; --danger: #991b1b; --on-danger: #ffffff;
+  --ok: #0f5a2a; --fail: #9a0f15; --warn: #6b3000; --own: #cdeed8; --confirm-bg: #fbe3e3; --confirm-bd: #991b1b;
+  --off-bg: #c9d6e3; --off-text: #22364b; }
+body { min-width: 280px; margin: 0; padding: 14px; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, sans-serif; }
+header { font-weight: 700; font-size: 15px; margin-bottom: 2px; }
+.company { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+.company b { color: var(--text); }
+.tabs { display: flex; gap: 4px; margin-bottom: 10px; }
+.tab { flex: 1; padding: 7px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); font-size: 13px; cursor: pointer; }
+.tab.on { background: var(--accent); border-color: var(--link); color: var(--on-accent); font-weight: 700; }
+select, input { display: block; width: 100%; box-sizing: border-box; padding: 8px 10px; margin-bottom: 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--input); color: var(--text); font-size: 14px; }
+input::placeholder { color: var(--muted); opacity: 1; }
+input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px; }
+select:focus, input:focus, button:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
+.go { width: 100%; padding: 9px; border: 0; border-radius: 6px; background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 14px; cursor: pointer; }
+.go:disabled { background: var(--off-bg); color: var(--off-text); cursor: default; } /* desligado, mas legível */
+.go + .go { margin-top: 8px; }
+.go.danger { background: var(--danger); color: var(--on-danger); }
+#out { margin-top: 8px; font-size: 13px; word-break: break-word; }
+#out:empty, #dupsOut:empty { display: none; }
+#dupsOut { margin-top: 8px; font-size: 13px; word-break: break-word; }
+#dupsOut ul { margin: 4px 0 8px; padding-left: 16px; }
+#dupsOut b { color: var(--warn); display: flex; align-items: center; gap: 6px; }
+#dupsOut .dot { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+.ok { color: var(--ok); font-weight: 600; }
+.fail { color: var(--fail); font-weight: 600; }
+.empty { color: var(--muted); text-align: center; margin: 16px 0; }
+body.wide { width: 380px; }
+.link { border: 0; background: transparent; color: var(--link); cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; padding: 0; text-decoration: underline; text-underline-offset: 2px; }
+.lv-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.lv-msg { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+.lv-msg.ok { color: var(--ok); } .lv-msg.fail { color: var(--fail); }
+.lv-bar { height: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: 3px; overflow: hidden; margin-bottom: 8px; }
+.lv-bar > div { height: 100%; width: 0; background: var(--link); transition: width .2s; }
+.lv-lbl { display: block; font-size: 13px; font-weight: 700; margin: 6px 0 4px; color: var(--text); }
+.lv-btns { display: flex; gap: 12px; margin-bottom: 6px; }
+.lv-list { max-height: 220px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px; padding: 4px; }
+.lv-row { display: flex; align-items: center; gap: 8px; padding: 4px; border-radius: 4px; cursor: pointer; }
+.lv-row:hover { background: var(--surface); }
+.lv-row input { width: auto; margin: 0; }
+.lv-row span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lv-row em { font-size: 11px; color: var(--muted); font-style: normal; }
+.lv-ownrow { background: var(--own); }
+.lv-sum { font-size: 13px; color: var(--muted); margin: 6px 0; }
+.lv-confirm { margin-top: 8px; padding: 8px; border: 1px solid var(--confirm-bd); border-radius: 6px; background: var(--confirm-bg); }
+.lv-warn { color: var(--fail); font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+#lvGoList { max-height: 120px; overflow-y: auto; margin: 4px 0 6px; padding-left: 18px; font-size: 13px; }
+/* passo a passo do Sair de empresas: o campo da vez pisca em vermelho */
+.lv-ownrow2 { display: flex; gap: 8px; align-items: center; }
+.lv-ownrow2 select { margin-bottom: 0; flex: 1; }
+.lv-blink { animation: lv-blink 1.2s ease-in-out infinite; }
+@keyframes lv-blink { 0%, 100% { box-shadow: 0 0 0 1px transparent; border-color: var(--border); } 50% { box-shadow: 0 0 0 2px #ef4444, 0 0 10px #ef4444; border-color: #ef4444; } }
+.lv-locked { opacity: .35; pointer-events: none; }
+/* frase de confirmação: alterna branco e vermelho */
+.lv-phrase { animation: lv-phrase 1s steps(1, end) infinite; letter-spacing: .3px; }
+@keyframes lv-phrase { 0% { color: var(--text); } 50% { color: var(--fail); } }
+.defrow { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); margin: -2px 0 8px; cursor: pointer; }
+.defrow input { width: auto; margin: 0; }
+
+/* verificação em duas etapas do convite */
+.tfa { margin-top: 8px; display: grid; gap: 6px; }
+.tfa[hidden] { display: none; } /* sem isto o display:grid vence o hidden e o bloco aparece sempre */
+.tfa-msg { font-size: 13px; font-weight: 600; color: var(--warn); }
+.tfa input { letter-spacing: 4px; font-size: 16px; text-align: center; }
+.tfa input::placeholder { letter-spacing: normal; font-size: 14px; }
+.tfa-btns { display: flex; align-items: center; gap: 10px; }
+.tfa-btns .go { flex: 1; }
+.tfa-out { font-size: 13px; } .tfa-out:empty { display: none; }
+/* dentro da caixa flutuante do CRM: o título já está na barra da caixa */
+body.embedded, body.embedded.wide { min-width: 0; width: auto; }
+body.embedded header { display: none; }

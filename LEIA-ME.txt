@@ -1,5 +1,5 @@
 ==============================================================
-  DATACRAZY - FILTRO DE LOGS DO BLOCO  (versão 1.12.2)
+  EXTENSÃO-PUBLICA-PARA-CLIENTE-CRM-DATACRAZY  (versão 1.13.0)
   Como instalar a extensão no Google Chrome
 
   © 2026 Adalberto Ribeiro - Time Tigers Datacrazy
@@ -27,10 +27,13 @@ pasta extraída.
         - pasta "extensao-datacrazy" (a extensão)
   4. Dentro da pasta "extensao-datacrazy" devem estar:
         - manifest.json
+        - i18n.js
         - lib.js
         - content.js
         - hook.js
         - styles.css
+        - background.js
+        - popup.html, popup.css e popup.js (menu do ícone)
         - pasta icons (logo da extensão)
         - LEIA-ME.txt (cópia destas instruções)
 
@@ -80,7 +83,7 @@ PASSO 5 - CARREGUE A EXTENSÃO
 PASSO 6 - CONFIRA SE INSTALOU
 --------------------------------------------------------------
 
-A extensão "Datacrazy – Filtro de Logs do Bloco" aparece na
+A extensão "extensão-publica-para-cliente-crm-datacrazy" aparece na
 lista, com a chave LIGADA (azul).
 
 Opcional: clique no ícone de quebra-cabeça ao lado da barra de
